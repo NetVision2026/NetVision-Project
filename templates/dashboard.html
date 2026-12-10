@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>NETVISION Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"><script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script></head><body>
+<header class="top"><div><h1 class="brand">NETVISION</h1><p class="muted">Isolation Forest · batch analysis of uploaded datasets (not live monitoring)</p></div>
+<div class="actions"><form action="/upload" method="post" enctype="multipart/form-data"><input type="file" name="file" accept=".csv" required><button class="btn ghost">Analyse CSV</button></form>
+<a class="btn ghost" href="/export/csv">Export CSV</a><a class="btn" href="/export/pdf">PDF Report</a><a class="btn ghost" href="/logout">Logout</a></div></header>
+{% for m in get_flashed_messages() %}<p class="flash">{{ m }}</p>{% endfor %}
+{% if not empty %}
+<section class="grid5">
+{% for k,v in [("Total records",stats.total),("Normal",stats.normal),("Anomalies",stats.anomalies),("High severity",stats.high),("Traffic (MB)",stats.mb)] %}
+<div class="card"><p class="label">{{k}}</p><p class="big">{{v}}</p></div>{% endfor %}</section>
+<section class="grid3"><div class="card span2"><h2>Protocol analysis</h2>{{ plots.protocol|safe }}
+<p class="muted small">{% for p in protocols %}<b>{{p.name}}</b> avg {{p.avg_bytes}} B · {{p.anomaly}} anomalies &nbsp; {% endfor %}</p></div>
+<div class="card"><h2>Severity</h2>{{ plots.severity|safe }}</div></section>
+<section class="grid3"><div class="card span2"><h2>Network activity (packets vs bytes)</h2>{{ plots.scatter|safe }}</div>
+<div class="card"><h2>Model evaluation</h2>{% if metrics %}
+{% for k in ["accuracy","precision","recall","f1"] %}<p>{{k|capitalize}} <b class="mono">{{ "%.1f"|format(metrics[k]*100) }}%</b></p>{% endfor %}
+<p class="mono small">TP {{metrics.tp}} · FP {{metrics.fp}} · FN {{metrics.fn}} · TN {{metrics.tn}}</p>
+{% else %}<p class="muted">Add a <code>Label</code> column (1 = attack) to evaluate.</p>{% endif %}</div></section>
+<section class="grid2"><div class="card"><h2>Source IP analysis</h2><table><tr><th>Source IP</th><th>Flows</th><th>Anomalies</th><th>Bytes</th></tr>
+{% for i in ips %}<tr><td class="mono">{{i.Source_IP}}</td><td>{{i.flows}}</td><td>{{i.anomalies}}</td><td>{{i.bytes}}</td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Security alert centre <span class="tag">SIMULATED · unverified</span></h2><div class="scroll">
+{% for a in alerts %}<p class="alert"><span class="sev {{a.severity}}">{{a.severity}}</span> <span class="mono small">{{a.created_at}} · {{a.source_ip}} → {{a.destination_ip}} · {{a.protocol}} · {{a.score}}</span></p>{% endfor %}</div></div></section>
+<section class="card"><form class="filters" method="get"><h2>Detection results ({{count}})</h2>
+<input name="q" value="{{q}}" placeholder="Search IP…"><select name="protocol">{% for o in ["All","TCP","UDP","HTTP"] %}<option {{'selected' if o==proto}}>{{o}}</option>{% endfor %}</select>
+<select name="severity">{% for o in ["All","High","Medium","Low","None"] %}<option {{'selected' if o==sev}}>{{o}}</option>{% endfor %}</select><button class="btn">Filter</button></form>
+<div class="scroll tall"><table><tr>{% for h in ["Source","Dest","Proto","Duration","Packets","Bytes","Conns","Score","Result","Severity"] %}<th>{{h}}</th>{% endfor %}</tr>
+{% for r in rows %}<tr class="mono small"><td>{{r.Source_IP}}</td><td>{{r.Destination_IP}}</td><td>{{r.Protocol}}</td><td>{{r.Duration}}</td><td>{{r.Packets}}</td><td>{{r.Bytes}}</td><td>{{r.Connections}}</td><td>{{r.Score}}</td><td class="{{r.Prediction}}">{{r.Prediction}}</td><td>{{r.Severity}}</td></tr>{% endfor %}</table></div></section>
+{% endif %}</body></html>

@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>NETVISION Login</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body class="center"><form method="post" class="card login"><h1 class="brand">NETVISION</h1><p class="muted">Admin sign in</p>
+{% for m in get_flashed_messages() %}<p class="flash">{{ m }}</p>{% endfor %}
+<input name="username" placeholder="Username" required><input name="password" type="password" placeholder="Password" required>
+<button class="btn">Sign in</button><p class="muted small">Default: admin / admin123 — change it before demo.</p></form></body></html>
