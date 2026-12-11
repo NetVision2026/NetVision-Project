@@ -32,7 +32,7 @@ def login():
         with db.conn() as c:
             u = c.execute("SELECT * FROM admins WHERE username=?", (request.form.get("username", ""),)).fetchone()
         if u and check_password_hash(u["password_hash"], request.form.get("password", "")):
-            session["admin"] = u["username"]; return redirect(url_for("dashboard"))
+          session["admin"] = u["username"]; session["role"] = u["role"]; return redirect(url_for("dashboard"))
         flash("Invalid username or password.")
     return render_template("login.html")
 
@@ -42,6 +42,7 @@ def logout():
 
 @app.route("/upload", methods=["POST"])
 @login_required
+@admin_required
 def upload():
     f = request.files.get("file")
     if not f or not f.filename.lower().endswith(".csv"):
@@ -54,12 +55,14 @@ def upload():
 
 @app.route("/")
 @login_required
-def dashboard():
-    if "df" not in STATE:
-        try: run(pd.read_csv(DATA))
-        except Exception as e:
-            flash(f"Could not load default dataset: {e}. Run python generate_data.py first.")
-            return render_template("dashboard.html", empty=True)
+def admin_required(f):
+    @wraps(f)
+    def w(*a, **k):
+        if session.get("role") != "admin":
+            flash("Admin access required.")
+            return redirect(url_for("dashboard"))
+        return f(*a, **k)
+    return w
     df = STATE["df"]
     q, proto, sev = request.args.get("q", ""), request.args.get("protocol", "All"), request.args.get("severity", "All")
     view = df
@@ -84,11 +87,13 @@ def dashboard():
 
 @app.route("/export/csv")
 @login_required
+@admin_required
 def export_csv():
     buf = io.BytesIO(STATE["df"].to_csv(index=False).encode())
     return send_file(buf, mimetype="text/csv", as_attachment=True, download_name="netvision_results.csv")
 
 @app.route("/export/pdf")
+@login_required
 @login_required
 def export_pdf():
     from reportlab.lib.pagesizes import A4
