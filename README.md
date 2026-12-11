@@ -1,51 +1,65 @@
-🔗 *Live Demo:* https://netvision-cid0.onrender.com (login: admin / admin123)
+# NETVISION: AI-Powered Network Behaviour Analytics and Anomaly Detection System
 
-# NETVISION - AI-Powered Network Behaviour Analytics and Anomaly Detection System
+*Live Demo:* https://netvision-cid0.onrender.com
 
-> Note: free hosting hai, pehli baar khulne mein 50 second lag sakte hain.
+Demo login: demo / demo123 (view-only)
+
+> Note: This runs on free hosting, so the first load may take up to 50 seconds.
 
 ## Features
-- Isolation Forest se anomaly detection
+
+- Anomaly detection using Isolation Forest
 - Dashboard: protocol analysis, severity chart, network activity
-- Analyse CSV, Export CSV aur PDF report
+- Analyse your own CSV, export results as CSV or PDF report (admin only)
 - Model evaluation: Accuracy, Precision, Recall, F1
+- Role-based login: admin (full access) and demo user (view-only)
 
 ## Folder layout
+
 
 netvision/
 ├── app.py            Flask routes: login, dashboard, upload, CSV/PDF export
 ├── model.py          Validation, Isolation Forest, severity, evaluation metrics
 ├── database.py       SQLite: admins, results, alerts (alert history)
+├── charts.py         Dashboard charts
 ├── generate_data.py  Creates SYNTHETIC labelled data -> data/network_traffic.csv
 ├── requirements.txt
-├── data/             dataset CSV
+├── data/             Dataset CSV
 ├── templates/        login.html, dashboard.html
-├── static/           style.css
-├── charts.py         Plotly figures (protocol, severity, activity)
-└── docs/ARCHITECTURE.md
+├── static/           Static files
+└── docs/             Documentation
 
 
-## Run
+## How to run locally
 
-cd netvision
-python -m venv venv
-venv\Scripts\activate
+1. Install dependencies:
+
+
 pip install -r requirements.txt
+
+
+2. Generate the dataset:
+
+
 python generate_data.py
+
+
+3. Set the environment variables (use your own values):
+
+
+ADMIN_PASSWORD=your-strong-password
+NETVISION_SECRET=a-long-random-string
+
+
+4. Start the app:
+
+
 python app.py
 
-Open http://127.0.0.1:5000 and sign in with admin / admin123.
 
-## Dataset format
-- Required: Duration, Packets, Bytes, Connections, Protocol (TCP/UDP/HTTP)
-- Optional: Source_IP, Destination_IP, Label (1 = attack, 0 = normal), jisse Accuracy/Precision/Recall/F1 nikalte hain
-- Kam se kam 10 valid rows chahiye. "Analyse CSV" se upload karo.
+5. Open http://127.0.0.1:5000
 
-## Severity rule
-Isolation Forest anomaly score (0-1, higher = more unusual), sirf Anomaly rows ke liye:
-High >= 0.70, Medium >= 0.62, Low otherwise.
+## Notes
 
-## Academic honesty notes
-- Alerts offline datasets pe ML output hain: "Simulated - unverified", confirmed incidents nahi.
-- Ye batch analysis hai, live packet capture nahi.
-- Sirf synthetic ya authorized datasets use karo (jaise generated data, CIC-IDS2017, UNSW-NB15).
+- The dataset is synthetic and the alerts are simulated, not verified security incidents.
+- The admin password is not stored in the code. It is read from the ADMIN_PASSWORD environment variable.
