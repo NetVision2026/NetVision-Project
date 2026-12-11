@@ -16,18 +16,18 @@ Demo login: demo / demo123 (view-only)
 
 ## Folder layout
 
-
-netvision/
-├── app.py            Flask routes: login, dashboard, upload, CSV/PDF export
-├── model.py          Validation, Isolation Forest, severity, evaluation metrics
-├── database.py       SQLite: admins, results, alerts (alert history)
-├── charts.py         Dashboard charts
-├── generate_data.py  Creates SYNTHETIC labelled data -> data/network_traffic.csv
-├── requirements.txt
-├── data/             Dataset CSV
-├── templates/        login.html, dashboard.html
-├── static/           Static files
-└── docs/             Documentation
+text
+    netvision/
+    |-- app.py              Flask routes: login, dashboard, upload, CSV/PDF export
+    |-- model.py            Validation, Isolation Forest, severity, evaluation metrics
+    |-- database.py         SQLite: admins, results, alerts
+    |-- charts.py           Dashboard charts
+    |-- generate_data.py    Creates synthetic labelled data
+    |-- requirements.txt    Python dependencies
+    |-- data/               Dataset CSV
+    |-- templates/          login.html, dashboard.html
+    |-- static/             Static files
+    `-- docs/               Documentation
 
 
 ## How to run locally
@@ -35,7 +35,7 @@ netvision/
 1. Install dependencies:
 
 
-pip install -r requirements.txt
+    pip install -r requirements.txt
 
 
 2. Generate the dataset:
