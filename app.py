@@ -8,7 +8,7 @@ from model import detect, evaluate
 import database as db
 import charts
 
-app = Flask(_name_)
+app = Flask(__name__)
 app.secret_key = os.environ.get("NETVISION_SECRET", "change-this-secret")
 DATA = "data/network_traffic.csv"
 db.init_db()
@@ -120,5 +120,5 @@ def export_pdf():
     doc.build(items); buf.seek(0)
     return send_file(buf, mimetype="application/pdf", as_attachment=True, download_name="netvision_report.pdf")
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     app.run(debug=True)
