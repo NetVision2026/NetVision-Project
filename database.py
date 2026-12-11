@@ -16,12 +16,13 @@ def init_db():
         CREATE TABLE IF NOT EXISTS alerts(id INTEGER PRIMARY KEY, run_id TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
           source_ip TEXT, destination_ip TEXT, protocol TEXT, severity TEXT, score REAL, status TEXT DEFAULT 'Simulated - unverified');
         """)
-         if not c.execute("SELECT 1 FROM admins").fetchone():
+        if not c.execute("SELECT 1 FROM admins").fetchone():
             admin_pw = os.environ.get("ADMIN_PASSWORD", "change-me-now")
             c.execute("INSERT INTO admins(username,password_hash,role) VALUES(?,?,?)",
                       ("admin", generate_password_hash(admin_pw), "admin"))
             c.execute("INSERT INTO admins(username,password_hash,role) VALUES(?,?,?)",
-                      ("demo", generate_password_hash("demo123"), "user")) 
+                      ("demo", generate_password_hash("demo123"), "user"))
+            
 def save_run(run_id, df):
     with conn() as c:
         c.executemany("INSERT INTO results(run_id,source_ip,destination_ip,protocol,duration,packets,bytes,connections,score,prediction,severity) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
