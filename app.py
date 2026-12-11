@@ -8,7 +8,7 @@ from model import detect, evaluate
 import database as db
 import charts
 
-app = Flask(__name__)
+app = Flask(_name_)
 app.secret_key = os.environ.get("NETVISION_SECRET", "change-this-secret")
 DATA = "data/network_traffic.csv"
 db.init_db()
@@ -18,6 +18,15 @@ def login_required(f):
     @wraps(f)
     def w(*a, **k):
         return f(*a, **k) if session.get("admin") else redirect(url_for("login"))
+    return w
+
+def admin_required(f):
+    @wraps(f)
+    def w(*a, **k):
+        if session.get("role") != "admin":
+            flash("Admin access required.")
+            return redirect(url_for("dashboard"))
+        return f(*a, **k)
     return w
 
 def run(df):
@@ -32,7 +41,9 @@ def login():
         with db.conn() as c:
             u = c.execute("SELECT * FROM admins WHERE username=?", (request.form.get("username", ""),)).fetchone()
         if u and check_password_hash(u["password_hash"], request.form.get("password", "")):
-          session["admin"] = u["username"]; session["role"] = u["role"]; return redirect(url_for("dashboard"))
+            session["admin"] = u["username"]
+            session["role"] = u["role"]
+            return redirect(url_for("dashboard"))
         flash("Invalid username or password.")
     return render_template("login.html")
 
@@ -55,14 +66,12 @@ def upload():
 
 @app.route("/")
 @login_required
-def admin_required(f):
-    @wraps(f)
-    def w(*a, **k):
-        if session.get("role") != "admin":
-            flash("Admin access required.")
-            return redirect(url_for("dashboard"))
-        return f(*a, **k)
-    return w
+def dashboard():
+    if "df" not in STATE:
+        try: run(pd.read_csv(DATA))
+        except Exception as e:
+            flash(f"Could not load default dataset: {e}. Run python generate_data.py first.")
+            return render_template("dashboard.html", empty=True)
     df = STATE["df"]
     q, proto, sev = request.args.get("q", ""), request.args.get("protocol", "All"), request.args.get("severity", "All")
     view = df
@@ -94,7 +103,7 @@ def export_csv():
 
 @app.route("/export/pdf")
 @login_required
-@login_required
+@admin_required
 def export_pdf():
     from reportlab.lib.pagesizes import A4
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Table, Spacer
@@ -111,5 +120,5 @@ def export_pdf():
     doc.build(items); buf.seek(0)
     return send_file(buf, mimetype="application/pdf", as_attachment=True, download_name="netvision_report.pdf")
 
-if __name__ == "__main__":
+if _name_ == "_main_":
     app.run(debug=True)
